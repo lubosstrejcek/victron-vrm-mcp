@@ -440,6 +440,10 @@ Planned:
 - [Model Context Protocol spec](https://modelcontextprotocol.io)
 - [Data communication with Victron Energy products](https://www.victronenergy.com/upload/documents/Technical-Information-Data-communication-with-Victron-Energy-products_EN.pdf) (whitepaper)
 
+## Support
+
+If this project saves you time, you can support its development with a coffee: [buymeacoffee.com/lubosstrejcek](https://buymeacoffee.com/lubosstrejcek).
+
 ## License
 
 MIT
