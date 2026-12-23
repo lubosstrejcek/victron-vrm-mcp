@@ -87,3 +87,7 @@ evals/            evaluation harness
 ## Related
 
 `~/.claude/docs/energy.md` documents the physical system these tools read: 41.62 kWp, 3× MultiPlus-II (one per phase, not paralleled), Ekrano GX, and the constraint that **grid export is not permitted by the DSO** — relevant when interpreting or writing tools around energy flow.
+
+## Releasing
+
+npm releases come from `.github/workflows/publish.yml` (npm trusted publishing, OIDC): publish a GitHub release `vX.Y.Z` matching `package.json` and the workflow publishes it. No npm token anywhere. Details in README → **Releasing**.
