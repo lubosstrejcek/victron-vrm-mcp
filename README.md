@@ -413,6 +413,23 @@ CI: `.github/workflows/ci.yml` runs the full suite with coverage thresholds (80%
 
 ---
 
+## Releasing
+
+Releases are published to npm by `.github/workflows/publish.yml` using npm
+[trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC): no npm
+token or other secret is stored anywhere.
+
+1. Bump `version` in `package.json` (and the other version fields in the repo), commit to `main`.
+2. Create and publish a GitHub release with tag `vX.Y.Z` matching that version.
+3. The workflow checks the tag against `package.json`, runs `npm ci`, the build and the unit tests (`npm run test:unit`), then
+   `npm publish --access public` (with provenance). An existing tag can be published by hand
+   with **Actions → Publish to npm → Run workflow** and the tag as input.
+
+One-time setup on npmjs.com (package **Settings → Trusted publishing**): GitHub Actions,
+organization or user `lubosstrejcek`, repository `victron-vrm-mcp`, workflow filename `publish.yml`,
+environment `npm-publish`. After the first successful run, set **Publishing access** to
+"Require two-factor authentication and disallow tokens".
+
 ## Roadmap
 
 Shipped:
