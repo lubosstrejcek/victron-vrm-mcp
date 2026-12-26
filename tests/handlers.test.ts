@@ -298,6 +298,73 @@ describe('Handlers shape real VRM payloads (fixtures)', () => {
     expect(text).toMatch(/Available data attributes\*\*: 3/);
   });
 
+  it('vrm_get_alarms leaves the data attributes out by default', async () => {
+    const attributes = Array.from({ length: 1082 }, (_, i) => ({ idDataAttribute: i + 1, code: `c${i}`, description: `Attribute ${i}` }));
+    vrmRoute = () => ({ success: true, alarms: [], devices: [{}], users: [{}], attributes });
+    const { result, text } = await callTool('vrm_get_alarms', { idSite: 1 });
+    expect(result.isError).toBeFalsy();
+    expect(text).toMatch(/Available data attributes\*\*: 1082/);
+    expect(text).toMatch(/attributeSearch/);
+    expect(result.structuredContent!['attributes']).toBeUndefined();
+    expect(result.structuredContent!['attributeCount']).toBe(1082);
+    expect(JSON.stringify(result).length).toBeLessThan(5000);
+  });
+
+  it('vrm_get_alarms attributeSearch filters by code or description, case-insensitive, with a limit', async () => {
+    vrmRoute = () => ({
+      success: true,
+      alarms: [{ idDataAttribute: 51, instance: 0, AlarmEnabled: 1, lowAlarm: 20 }],
+      attributes: [
+        { idDataAttribute: 51, code: 'bs', description: 'Battery SOC' },
+        { idDataAttribute: 52, code: 'bv', description: 'Battery voltage' },
+        { idDataAttribute: 53, code: 'g1', description: 'Grid L1' },
+      ],
+    });
+    const { result, text } = await callTool('vrm_get_alarms', { idSite: 1, attributeSearch: 'BATTERY', attributeLimit: 1 });
+    expect(result.isError).toBeFalsy();
+    expect(text).toMatch(/Battery SOC \(`bs`\), instance 0, enabled 1, lowAlarm 20/);
+    expect(text).toMatch(/matching "BATTERY": 2 \(showing 1\)/);
+    expect(result.structuredContent!['attributes']).toEqual([{ idDataAttribute: 51, code: 'bs', description: 'Battery SOC' }]);
+    expect(result.structuredContent!['attributesMatched']).toBe(2);
+    expect(result.structuredContent!['attributesTruncated']).toBe(true);
+
+    const byCode = await callTool('vrm_get_alarms', { idSite: 1, attributeSearch: 'g1' });
+    expect(byCode.result.structuredContent!['attributes']).toEqual([{ idDataAttribute: 53, code: 'g1', description: 'Grid L1' }]);
+  });
+
+  it('vrm_get_alarms includeAllAttributes returns the full list', async () => {
+    vrmRoute = () => ({ success: true, attributes: [{ idDataAttribute: 1 }, { idDataAttribute: 2 }] });
+    const { result } = await callTool('vrm_get_alarms', { idSite: 1, includeAllAttributes: true });
+    expect((result.structuredContent!['attributes'] as unknown[]).length).toBe(2);
+    expect(result.structuredContent!['attributesTruncated']).toBe(false);
+  });
+
+  it('vrm_list_installations accepts null profile fields from /users/me (country null seen live)', async () => {
+    vrmRoute = (call) => {
+      if (call.url.pathname.endsWith('/users/me')) {
+        return { success: true, user: { id: 22, name: 'Demo', email: 'demo@victronenergy.com', country: null, accessLevel: 1 } };
+      }
+      if (/\/users\/\d+\/installations$/.test(call.url.pathname)) {
+        return { success: true, records: [{ idSite: 1, name: 'Site', identifier: 'aabbccddeeff', accessLevel: 1, owner: true, is_admin: true, idUser: 22, pvMax: null, timezone: null }] };
+      }
+      return undefined;
+    };
+    const { result, text } = await callTool('vrm_list_installations', {});
+    expect(result.isError).toBeFalsy();
+    expect(text).toContain('Site');
+    expect((result.structuredContent!['user'] as { country: unknown }).country).toBeNull();
+  });
+
+  it('vrm_capabilities accepts a null country', async () => {
+    vrmRoute = (call) =>
+      call.url.pathname.endsWith('/users/me')
+        ? { success: true, user: { id: 22, name: null, email: 'demo@victronenergy.com', country: null, accessLevel: 1 } }
+        : undefined;
+    const { result, text } = await callTool('vrm_capabilities', { probeAdmin: false });
+    expect(result.isError).toBeFalsy();
+    expect(text).toMatch(/Country\*\*: \(unknown\)/);
+  });
+
   it('vrm_get_site_users labels access levels and lists each user', async () => {
     vrmRoute = () => ({
       success: true,

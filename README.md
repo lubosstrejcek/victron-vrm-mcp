@@ -151,7 +151,7 @@ Call `vrm_list_installations` first — it returns every site the token can acce
 | `vrm_get_diagnostics` | Per-device last-known attribute values |
 | `vrm_get_stats` | Time-series stats (15min/hours/days/weeks/months/years) |
 | `vrm_get_overallstats` | Lifetime aggregate stats |
-| `vrm_get_alarms` | Configured alarms, devices, notification users, available attributes |
+| `vrm_get_alarms` | Configured alarms, devices, notification users; data attributes on request (`attributeSearch`, `includeAllAttributes`) |
 | `vrm_get_site_users` | Users + invites + access requests + group links on a site |
 | `vrm_get_tags` | Tags grouped by source (user/team/group/predefined) |
 | `vrm_get_dynamic_ess_settings` | Current Dynamic ESS configuration |

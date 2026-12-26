@@ -45,7 +45,7 @@ export function registerInstallationsTools(server: McpServer): void {
         const shown = installations.records.slice(0, cap);
         const truncated = installations.records.length > shown.length;
         const lines: string[] = [
-          `# VRM installations for ${me.user.name} (${me.user.email})`,
+          `# VRM installations for ${me.user.name ?? `user ${userId}`}${me.user.email ? ` (${me.user.email})` : ''}`,
           '',
           `Found ${installations.records.length} site(s)${truncated ? ` — showing first ${shown.length}` : ''}.`,
           '',
