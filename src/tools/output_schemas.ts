@@ -36,18 +36,20 @@ export const outputSchemas = {
           owner: z.boolean(),
           is_admin: z.boolean(),
           idUser: z.number(),
-          pvMax: z.number().optional(),
-          timezone: z.string().optional(),
+          pvMax: z.number().nullable().optional(),
+          timezone: z.string().nullable().optional(),
         }).passthrough(),
       )
       .optional(),
     user: z
       .object({
         id: z.number(),
-        name: z.string().optional(),
-        email: z.string().optional(),
-        country: z.string().optional(),
-        accessLevel: z.number().optional(),
+        // VRM sends null for profile fields a user never filled in (seen for
+        // country on a real account), which failed output validation.
+        name: z.string().nullable().optional(),
+        email: z.string().nullable().optional(),
+        country: z.string().nullable().optional(),
+        accessLevel: z.number().nullable().optional(),
       })
       .passthrough()
       .optional(),
@@ -60,6 +62,9 @@ export const outputSchemas = {
     devices: z.array(z.unknown()).optional(),
     users: z.array(z.unknown()).optional(),
     attributes: z.array(z.unknown()).optional(),
+    attributeCount: z.number().optional(),
+    attributesMatched: z.number().optional(),
+    attributesTruncated: z.boolean().optional(),
   },
 
   tags: {

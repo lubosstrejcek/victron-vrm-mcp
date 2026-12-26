@@ -6,7 +6,7 @@ import { VrmApiError } from '../vrm/client.js';
 import type { VrmUserResponse } from '../vrm/types.js';
 
 interface CapabilitiesResult {
-  user: { id: number; name?: string; email?: string; country?: string; accessLevel?: number };
+  user: { id: number; name?: string | null; email?: string | null; country?: string | null; accessLevel?: number };
   /** True if the token can call admin/* endpoints (probed via /admin/devices?count=1). */
   isAdmin: boolean;
   /** True if /users/me succeeded — i.e. the token is valid against VRM. */
@@ -31,10 +31,10 @@ export function registerCapabilitiesTools(server: McpServer): void {
         user: z
           .object({
             id: z.number(),
-            name: z.string().optional(),
-            email: z.string().optional(),
-            country: z.string().optional(),
-            accessLevel: z.number().optional(),
+            name: z.string().nullable().optional(),
+            email: z.string().nullable().optional(),
+            country: z.string().nullable().optional(),
+            accessLevel: z.number().nullable().optional(),
           })
           .passthrough(),
         isAdmin: z.boolean(),

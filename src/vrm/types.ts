@@ -2,9 +2,9 @@ export interface VrmUserResponse {
   success: boolean;
   user: {
     id: number;
-    name: string;
-    email: string;
-    country: string;
+    name: string | null;
+    email: string | null;
+    country: string | null;
     accessLevel: number;
   };
 }
